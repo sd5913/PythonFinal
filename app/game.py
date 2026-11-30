@@ -11,7 +11,7 @@ FLEETS = {
 ROLES = {"attack": "攻击舰", "scout": "探测舰", "mothership": "母舰"}
 GAME_ACTIONS = {"start_game", "choose_fleet", "begin_deployment", "set_roles",
                 "place_ship", "set_gear", "shift", "turn_ship", "end_turn", "exit_game",
-                "attack", "scan", "collision_choice"}
+                "attack", "scan", "collision_choice", "return_lobby"}
 
 
 class RuleError(Exception):
@@ -34,6 +34,10 @@ def reset_game(room):
     room.game = None
     for player in room.players.values():
         player.ready = False
+
+
+def in_lobby(room, viewer):
+    return room.game is None or (room.game["phase"] == "finished" and viewer in room.game.get("returned", []))
 
 
 def fleet_valid(game):
@@ -63,7 +67,7 @@ def begin_turn(game):
 
 def public_state(room, viewer):
     game = room.game
-    if game is None:
+    if in_lobby(room, viewer):
         return None
     crews = []
     for player_id in game["order"]:
@@ -88,6 +92,8 @@ def public_state(room, viewer):
             "logs": game["logs"], "tactic_used": game["tactic_used"],
             "pending": combat.public_pending(game), "world": game.get("world"), "ground": game["ground"],
             "effects": game["effects"], "winner": game["winner"],
+            "finished_at": game.get("finished_at", 0),
+            "turn_announced_at": game.get("turn_announced_at", 0), "turn_starts_at": game.get("turn_starts_at", 0),
             "resolving": bool(game["pending"] or game["movement"] or game["due_at"])}
 
 
@@ -111,6 +117,20 @@ def apply(room, player_id, message):
     game = room.game
     require(game is not None and player_id in game["crews"], "当前没有进行中的对局。")
     crew = game["crews"][player_id]
+    if action == "return_lobby" or (action == "exit_game" and game["phase"] == "finished"):
+        require(game["phase"] == "finished", "对局尚未结束。")
+        require(time.time() >= game.get("finished_at", 0) + 2, "请等待结算展示完成。")
+        returned = game.setdefault("returned", [])
+        if player_id not in returned:
+            returned.append(player_id)
+            room.players[player_id].ready = False
+        if all(owner in returned for owner in room.players):
+            # Preserve readiness chosen by players who returned earlier.
+            ready = {owner: p.ready for owner, p in room.players.items()}
+            reset_game(room)
+            for owner, value in ready.items():
+                room.players[owner].ready = value
+        return None
     if action == "exit_game":
         reset_game(room)
         return "一名舰长退出对局，所有玩家返回备战大厅"
@@ -196,6 +216,7 @@ def apply(room, player_id, message):
         require(crew["energy"] >= cost, "公共能量不足。")
         crew["energy"] -= cost
         ship["gear"] = target
+        combat.effect(game, "gear", player_id, ship, before=before, after=target)
         if target > before:
             combat.move(game, player_id, ship, cost)
         game["gear_used"] = True

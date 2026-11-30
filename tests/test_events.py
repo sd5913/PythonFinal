@@ -163,6 +163,8 @@ def test_four_dimensional_success_immunity_and_recheck(match):
     with pytest.raises(game.RuleError):
         command(match,"a","set_gear",ship=1,gear=2)
     combat.begin_turn(state)
+    assert state["pending"] is None  # Turn announcement precedes passive checks.
+    step(state)
     assert state["pending"]["type"]=="fragment_check"
     with patch("app.events.secrets.randbelow",return_value=23):finish(state)
     assert s["column"]==6 and s["phased"] and not state["pending"]
@@ -222,6 +224,7 @@ def test_stationary_trail_triggers_but_stationary_nebula_does_not(match):
     state["world"]["nebulae"]=[cell.copy()]
     with patch("app.events.secrets.randbelow",return_value=6):
         combat.begin_turn(state)
+        step(state)
         assert state["pending"]["deck"]=="droplet"
         finish(state)
     assert state["crews"]["a"]["energy"]==13 and not state["world"]["trails"]

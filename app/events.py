@@ -89,7 +89,10 @@ def tiles(game, contact):
             if (ship["column"], ship["ring"]) != (contact["column"], contact["ring"]) or not cell_in(world[category], ship):
                 continue
             if category == "black_domains":
+                before = ship["gear"]
                 ship["gear"] = 0
+                if before:
+                    combat.effect(game, "gear", owner, ship, before=before, after=0)
                 stop(game, owner, ship)
                 world[category][:] = [c for c in world[category] if not cell_in([c], ship)]
                 rules.log(game, owner, f'{number}号：进入黑域，降至0档并停止行程')
@@ -106,6 +109,7 @@ def tiles(game, contact):
 def settle_card(game, p):
     owner, number, card = p["owner"], p["number"], p["card"]
     ship, crew = game["crews"][owner]["ships"][number - 1], game["crews"][owner]
+    before_gear = ship["gear"]
     if not ship["destroyed"]:
         if card == "gear-up":
             ship["gear"] = min(3, ship["gear"] + 1)
@@ -126,6 +130,8 @@ def settle_card(game, p):
             amount = 1 if card == "energy1" else 2
             crew["energy"] += amount
             combat.effect(game, "pickup", owner, ship, items={"energy": amount})
+        if ship["gear"] != before_gear:
+            combat.effect(game, "gear", owner, ship, before=before_gear, after=ship["gear"])
         rules.log(game, owner, f'{number}号：抽取{"星云" if p["deck"] == "nebula" else "水滴"}事件 · {NAMES[card]}')
     if p["deck"] == "droplet":
         c = p["contact"]
@@ -145,17 +151,15 @@ def droplet_hit(game):
     droplet = game["world"]["droplet"]
     victims = [(o, s["number"]) for o, s in combat.at_cell(game, droplet["column"], droplet["ring"])]
     if victims:
-        combat.damage(game, victims, 2)
+        combat.damage(game, victims, 2, impact="droplet")
 
 
 def droplet_move(game, old):
-    d = game["world"]["droplet"]
-    game["effect_id"] += 1
-    game["effects"].append({"id": game["effect_id"], "kind": "droplet_move", "at": time.time(),
-                            **d, "from_column": old["column"], "from_ring": old["ring"]})
-    game["effects"] = game["effects"][-128:]
-    game["due_at"] = game["busy_until"] = time.time() + .55
-    game["droplet_action"]["arriving"] = True
+    action = game["droplet_action"]
+    action["completed"] += 1
+    # Absolute deadlines prevent a new latency/pause being added at every cell.
+    game["due_at"] = game["busy_until"] = action["started_at"] + action["completed"] * .55
+    action["arriving"] = True
 
 
 def add_marker(game, black=False):
@@ -232,7 +236,17 @@ def advance(game):
                     d["ring"] = "ABC"[max(0, min(2, index))]
                 elif 16 <= roll <= 20:
                     d["direction"] *= -1
-                game["droplet_action"] = {"remaining": 12 if roll >= 21 else 6, "black": roll >= 21, "marked": False}
+                steps = 12 if roll >= 21 else 6
+                started = time.time()
+                path = [old]
+                if old["ring"] != d["ring"]:
+                    path.append(copy.copy(d))
+                path.extend({**d, "column": (d["column"] - 1 + d["direction"] * i) % 24 + 1}
+                            for i in range(1, steps + 1))
+                game["world"]["droplet_motion"] = {"id": p["id"], "started_at": started,
+                    "step_seconds": .55, "path": path}
+                game["droplet_action"] = {"remaining": steps, "black": roll >= 21,
+                    "marked": False, "started_at": started, "completed": 0}
                 if old["ring"] != d["ring"]:
                     droplet_move(game, old)
                     return True

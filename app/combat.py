@@ -62,13 +62,13 @@ def pickup(game, column, ring, priority):
         ship["number"], "、".join("%s×%s" % (names[k], v) for k, v in found.items())))
 
 
-def damage(game, participants, amount):
+def damage(game, participants, amount, impact=None):
     # Apply the entire batch before checking victory so simultaneous defeats draw.
     for owner, number in participants:
         ship = game["crews"][owner]["ships"][number - 1]
         if not ship["destroyed"] and not ship.get("phased"):
             ship["damage"] += amount
-            effect(game, "hit", owner, ship)
+            effect(game, "hit", owner, ship, impact=impact)
             rules.log(game, owner, "%s号：受击 %s 点" % (number, amount))
     dead = [(owner, ship) for owner, ship in living(game)
             if ship["damage"] >= (3 if ship["role"] == "mothership" else 2)]
@@ -97,6 +97,7 @@ def damage(game, participants, amount):
     if len(survivors) <= 1:
         game["phase"] = "finished"
         game["winner"] = survivors[0] if survivors else None
+        game["finished_at"] = time.time()
         game["movement"] = None
         game["contacts"] = []
         game["pending"] = None
@@ -114,13 +115,15 @@ def begin_turn(game):
     ships = [s for s in game["crews"][actor]["ships"] if not s["destroyed"]]
     game["contacts"] = [{"owner": actor, "column": col, "ring": ring, "ready_at": 0}
                         for col, ring in dict.fromkeys((s["column"], s["ring"]) for s in ships)]
-    game["movement"] = {"passive": True, "step_at": max(time.time(), game["battle_starts_at"]) + STEP_SECONDS, "lanes": [
+    game["turn_announced_at"] = max(time.time(), game["battle_starts_at"])
+    game["turn_starts_at"] = game["turn_announced_at"] + 2
+    game["turn_notice_pending"] = True
+    game["movement"] = {"passive": True, "step_at": game["turn_starts_at"] + STEP_SECONDS, "lanes": [
         {"owner": actor, "number": s["number"], "remaining": s["gear"], "waiting": False} for s in ships if s["gear"]]}
-    game["due_at"] = max(time.time(), game["battle_starts_at"])
+    game["due_at"] = game["turn_starts_at"]
     game["busy_until"] = game["due_at"]
     # Initial intro must finish before overlap or pickup resolution.
-    if time.time() >= game["battle_starts_at"]:
-        pump(game)
+    # The authoritative deadline keeps all passive events behind the turn notice.
 
 
 def next_turn(game):
@@ -195,7 +198,7 @@ def pump(game):
                            if not game["crews"][owner]["ships"][number - 1].get("phased")
                            and (game["crews"][owner]["ships"][number - 1]["column"],
                                 game["crews"][owner]["ships"][number - 1]["ring"]) == (column, ring)]
-                damage(game, victims, 2)
+                damage(game, victims, 2, impact="droplet")
                 if game["phase"] != "battle":
                     return
         occupants = at_cell(game, column, ring)
@@ -229,6 +232,11 @@ def advance(game):
     if not game["due_at"] or time.time() < game["due_at"]:
         return
     game["due_at"] = 0
+    if game.get("turn_notice_pending"):
+        if time.time() < game["turn_starts_at"]:
+            game["due_at"] = game["busy_until"] = game["turn_starts_at"]
+            return
+        game["turn_notice_pending"] = False
     if events.advance(game):
         return
     pending = game["pending"]

@@ -13,7 +13,11 @@
     for(const k of ['number','otherNumber'])if(!Number.isInteger(o[k])||o[k]<1||o[k]>5)throw new RangeError(k+' must be 1–5');
     for(const k of ['onComplete','onRemove','onShake'])if(o[k]!==undefined&&typeof o[k]!=='function')throw new TypeError(k+' must be a function');
     if(o.duration!==undefined)positive(o.duration,'duration');
-    if(o.path){
+    if(o.timedPath){
+      const pts=o.timedPath;
+      o.path=p=>{const at=Math.max(0,Math.min(1,p))*(pts.length-1),i=Math.min(pts.length-2,Math.floor(at)),q=at-i;
+        return {x:pts[i].x+(pts[i+1].x-pts[i].x)*q,y:pts[i].y+(pts[i+1].y-pts[i].y)*q};};
+    } else if(o.path){
       if(!Array.isArray(o.path)||o.path.length<2)throw new TypeError('path needs at least two {x,y} points');
       const pts=o.path.map(p=>({x:finite(p.x,'path.x'),y:finite(p.y,'path.y')}));
       const distances=[0];for(let i=1;i<pts.length;i++)distances.push(distances[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));

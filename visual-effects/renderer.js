@@ -198,9 +198,9 @@
     c.restore();
   }
   function droplet_move(c,t) {
-    let p=clamp((t-.55)/1.25),pos=dropletPosition(p);
+    let p=settings.continuous?clamp((t-.48)/2.05):clamp((t-.55)/1.25),pos=dropletPosition(p);
     // A filled, soft light cloud spreads outward from the departure center.
-    if(t>=.48&&t<1.23){
+    if(!settings.continuous&&t>=.48&&t<1.23){
       const age=(t-.48)/.75,origin=dropletPosition(0);
       const radius=7+49*ease(age),opacity=smooth(age/.1)*Math.pow(1-age,1.25);
       c.save();c.globalAlpha=opacity;
@@ -237,7 +237,8 @@
       }
       c.restore();
     }
-    if(t>.55&&t<2.5)dropletWake(c,(t-.55)/1.25,t);
+    if(settings.continuous)dropletWake(c,p,t);
+    else if(t>.55&&t<2.5)dropletWake(c,(t-.55)/1.25,t);
     // The image's pointed top is its tail: rotate it backward along the path.
     c.save();c.translate(pos.x,pos.y);c.rotate(dropletHeading(p)-Math.PI/2);c.drawImage(art.droplet,-14,-30,28,60);c.restore();
   }

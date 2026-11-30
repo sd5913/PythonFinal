@@ -8,6 +8,7 @@
     "dev": "wrangler dev --local",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "test:worker": "node scripts/test-worker.mjs",
+    "test:presentation": "node scripts/test-presentation.mjs",
     "assets": "node scripts/prepare-assets.mjs",
     "predev": "npm run assets",
     "pretest:worker": "npm run assets",

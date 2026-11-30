@@ -263,7 +263,7 @@ async def connect(websocket: WebSocket, code: str):
                 if action == "ping":
                     await websocket.send_json({"type": "pong"})
                 elif action == "set_ready" and isinstance(message.get("ready"), bool):
-                    if room.game is not None:
+                    if not game.in_lobby(room, player.id):
                         await websocket.send_json({"type": "error", "message": "对局中不能修改准备状态。"})
                         continue
                     player.ready = message["ready"]

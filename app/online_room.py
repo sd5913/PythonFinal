@@ -109,7 +109,7 @@ class OnlineRoom:
     def action(self, seat, message):
         action = message.get("type")
         if action == "set_ready" and isinstance(message.get("ready"), bool):
-            game.require(self.game is None, "对局中不能修改准备状态。")
+            game.require(game.in_lobby(self, seat.id), "对局中不能修改准备状态。")
             seat.ready = message["ready"]
         elif action == "test_signal":
             return seat.name + " 发送了联机测试信号 ✓"

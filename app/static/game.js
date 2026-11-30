@@ -4,7 +4,7 @@ const GameUI = (() => {
   const labels = {attack: "攻击舰", scout: "探测舰", mothership: "母舰"};
   let room = null, game = null, me = null, emit = null, selected = null, mode = "selected";
   let draft = null, targetGear = null, roleDraft = ["", "", "", "", ""], timer = null;
-  let lastPhase = null, lastTurn = null, toastUntil = 0, pendingKey = "";
+  let lastPhase = null, lastTurn = null, pendingKey = "";
   let placementNotice = "", logExpanded = false;
   let target = null;
   const intel = new Map(), motions = new Map();
@@ -69,7 +69,7 @@ const GameUI = (() => {
     root().classList.remove("match-view");
     clearTimeout(timer); selected = null; draft = null; targetGear = null; mode = "selected";
     roleDraft = ["", "", "", "", ""]; lastPhase = null; lastTurn = null; pendingKey = "";
-    placementNotice = ""; logExpanded = false; toastUntil = 0;
+    placementNotice = ""; logExpanded = false;
     intel.clear(); motions.clear();
     target = null;
     GameMedia.reset();
@@ -508,7 +508,9 @@ const GameUI = (() => {
     const energy = el("div", "energy-bank"); energy.setAttribute("aria-label", "公共能量 " + myself().energy);
     const cost = mode === "shift" ? 1 : mode === "confirm" ? Math.abs(targetGear - myShip().gear)
       : ["confirm-scan", "scan-question"].includes(mode) && !myShip().probe ? 2 : 0;
-    energy.style.setProperty("--energy-columns", Math.ceil(Math.max(12, remaining) / 2));
+    const columns = Math.max(6, Math.ceil(Math.sqrt(Math.max(12, remaining) * 3)));
+    energy.style.setProperty("--energy-columns", columns);
+    energy.style.setProperty("--energy-rows", Math.ceil(Math.max(12, remaining) / columns));
     for (let i = 0; i < Math.max(12, remaining); i++) {
       const state = i >= remaining ? " spent" : i >= remaining - cost ? " flashing" : "";
       energy.append(el("span", "energy-block" + state));
@@ -569,9 +571,7 @@ const GameUI = (() => {
     panel.append(logSlot);
     if (myself().eliminated || game.phase === "finished") {
       panel.classList.add("inactive-console");
-      let text = "您的舰队已被全灭";
-      if (game.phase === "finished") text = game.winner === null ? "平局 · 母舰同时摧毁" : game.winner === me ? "您是最后的幸存者" : text;
-      panel.append(el("div", "outcome-banner", text));
+      if (game.phase !== "finished") panel.append(el("div", "outcome-banner", "您的舰队已被全灭"));
     }
     return panel;
   }
@@ -668,8 +668,6 @@ const GameUI = (() => {
   }
   function worldEventOverlay(p) {
     if (!p || !["event_card", "world_coordinate", "fragment_check", "droplet_roll"].includes(p.type)) return null;
-    const personal = p.type === "fragment_check" || (p.type === "world_coordinate" && p.purpose === "teleport");
-    if (personal && p.owner !== me) return null;
     const overlay = el("div", "event-overlay world-event " + p.type);
     overlay.dataset.eventId = p.id;
     if (p.type === "event_card") {
@@ -699,11 +697,16 @@ const GameUI = (() => {
     const title = p.type === "fragment_check" ? "四维空间留存判定" : p.type === "droplet_roll" ? "水滴的回合"
       : p.purpose === "fragments" ? "四维空间碎块将出现在" : p.purpose === "teleport" ? "舰船将被传送至：" : "水滴将出现在";
     panel.append(el("h3", "", title));
+    if (p.owner && p.number) {
+      const crew = game.crews.find(crew => crew.id === p.owner);
+      panel.append(el("p", "event-subject", game.fleets[crew.fleet].name + " · " + p.number + "号舰船"));
+    }
     const dice = el("div", "world-dice");
     const rolling = p.stage === "roll" && Date.now() / 1000 >= p.started_at + 2;
     function die(sides, value, sub) {
       const item = el("div", "world-die");
       const shape = el("div", "die d" + sides + (rolling ? " rolling" : ""), value === undefined ? "?" : String(value));
+      if (rolling) shape.style.setProperty("animation-delay", `-${Math.max(0, Date.now() / 1000 - p.started_at - 2)}s`, "important");
       item.append(el("small", "", "D" + sides), shape);
       if (sub !== undefined) item.append(el("strong", "die-result", String(sub)));
       dice.append(item);
@@ -736,7 +739,7 @@ const GameUI = (() => {
     const worldOverlay = worldEventOverlay(pending);
     if (worldOverlay) return worldOverlay;
     if (mode !== "scan-question" && !pending) return null;
-    if (pending?.players && !pending.players.includes(me)) return null;
+    if (pending?.players && !pending.type.startsWith("collision_") && !pending.players.includes(me)) return null;
     const overlay = el("div", "event-overlay");
     const card = el("div", "event-card");
     if (mode === "scan-question") {
@@ -760,7 +763,8 @@ const GameUI = (() => {
         const crew = game.crews.find(c => c.id === owner);
         const die = el("div", "die-player");
         const cube = el("div", "die" + (rolling ? " rolling" : ""), pending.rolls ? String(pending.rolls[owner]) : "?");
-        die.append(el("p", "", crew.name + (owner === me ? "（你）" : "") + (owner === pending.owner ? " · 发起方" : " · 防守方")), cube);
+        if (rolling) cube.style.setProperty("animation-delay", `-${Math.max(0, Date.now() / 1000 - pending.started_at - 2)}s`, "important");
+        die.append(el("p", "", crew.name + (owner === pending.owner ? " · 发起方" : " · 防守方")), cube);
         dice.append(die);
       }
       card.append(dice, el("p", "", "发起方点数 ≥ 防守方点数之和，则所有参与舰船各受2点伤害"));
@@ -783,7 +787,7 @@ const GameUI = (() => {
     const phaseText = game.phase === "finished" ? "对局结束" : game.phase === "roles" ? "秘密配置舰种" : game.phase === "placement" ? "轮流部署舰船" : "第 " + game.round + " 轮 · " + captain(current()) + "的回合";
     root().append(header(phaseText, game.phase === "placement" ? "每人每次部署一艘 · 初始0档 · 确认后轮到下一位舰长" : "位置公开 / 舰种隐藏 · V3 星云与水滴事件"));
     const layout = el("div", "game-layout");
-    layout.inert = game.phase === "roles" || (game.phase === "battle" && Date.now() / 1000 < game.battle_starts_at);
+    layout.inert = game.phase === "roles" || game.phase === "finished" || (game.phase === "battle" && Date.now() / 1000 < Math.max(game.battle_starts_at, game.turn_starts_at || 0));
     const field = el("div", "battle-field");
     const dock = el("div", "board-dock");
     if ((draft && game.phase === "placement") || (selected && game.phase === "battle" && canAct())) {
@@ -822,8 +826,19 @@ const GameUI = (() => {
     if (game.phase === "roles") root().append(rolesOverlay());
     if (game.phase === "battle" && Date.now() / 1000 < game.battle_starts_at) {
       const intro = el("div", "game-overlay battle-intro"); intro.append(el("h2", "", "战斗开始")); root().append(intro);
-    } else if (game.phase === "battle" && Date.now() < toastUntil) root().append(el("div", "turn-toast", "你的回合"));
-    const deadlines = [game.busy_until * 1000, game.battle_starts_at * 1000, toastUntil,
+    } else if (game.phase === "battle" && game.current_player === me && Date.now() / 1000 >= (game.turn_announced_at || 0) && Date.now() / 1000 < (game.turn_starts_at || 0)) {
+      const notice = el("div", "game-overlay turn-intro"); notice.append(el("h2", "", "你的回合")); root().append(notice);
+    }
+    if (game.phase === "finished") {
+      const overlay = el("div", "game-overlay finish-overlay");
+      const panel = el("div", "event-card");
+      const winner = game.crews.find(crew => crew.id === game.winner);
+      panel.append(el("h2", "", winner ? "最后存活的是" + game.fleets[winner.fleet].name : "本局平局"));
+      const wait = Math.max(0, (game.finished_at || 0) * 1000 + 2000 - Date.now());
+      if (!wait) panel.append(button("回到大厅", () => command({type: "return_lobby"}), false, "return-lobby"));
+      overlay.append(panel); root().append(overlay);
+    }
+    const deadlines = [(game.turn_announced_at || 0) * 1000, (game.turn_starts_at || 0) * 1000, ((game.finished_at || 0) + 2) * 1000, game.busy_until * 1000, game.battle_starts_at * 1000,
       (game.pending?.until || 0) * 1000, ((game.pending?.started_at || 0) + 2) * 1000].filter((deadline) => deadline > Date.now());
     if (game.pending?.type === "event_card") deadlines.push((game.pending.started_at + .6) * 1000, (game.pending.started_at + 1.2) * 1000);
     const futureDeadlines = deadlines.filter(d => d > Date.now());
@@ -842,7 +857,6 @@ const GameUI = (() => {
     const turn = game.round + ":" + game.current_player;
     if (lastTurn !== turn) {
       selected = null; draft = null; mode = "selected"; targetGear = null; placementNotice = "";
-      if (game.phase === "battle" && game.current_player === me) toastUntil = Math.max(Date.now(), game.busy_until * 1000, game.battle_starts_at * 1000) + 1100;
     }
     if (selected && myShip()?.destroyed) { selected = null; mode = "selected"; target = null; }
     if (game.resolving && mode !== "selected") { mode = "selected"; target = null; targetGear = null; }
