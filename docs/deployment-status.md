@@ -2,7 +2,17 @@
 
 First published: 28 November 2026.
 
-## Current update — 30 November 2026
+## Current update — approved paper map, 30 November 2026
+
+- Deployed game source: `6bb929c`; Cloudflare version: `d42ded56-0e1b-4ee5-a70b-fb157d7a651c`.
+- Same public URL: https://pythonfinal-online.ruiyixuan2.workers.dev.
+- Applied the exact approved 1–24 map, aligned all 72 hit regions, headings, effects and server movement with counterclockwise labels. Clockwise remains clockwise physically. Earlier November 30 presentation/audio improvements are included.
+- 90 Python tests passed in both checkouts. Three-client real WebSocket/browser checks passed, including all 72 hit regions and actual pointer deployment. Local Worker/D1/OAuth/reconnect/V3 movement checks passed.
+- Actual public URL passed approved-map/new-script hashes, all 72 client hit regions rendered with an isolated fixture, health, OAuth redirect, authentication rejection, volume persistence/localization and short audio decoding. These client-rendering fixtures do not create or mutate production games; a real two-account cross-network match is still separate acceptance.
+- Initial map asset requests briefly failed/timed out. Retried actual versioned URL returned the complete matching image; final independent reads returned HTTP 200/cache HIT. Filtered Worker logs for the successful check reported no exceptions. No game-code change was required for that transient loading failure.
+- Pre-deployment remote room count was zero. VS Code code checkout synchronized; existing local services were not restarted. Details: [approved paper coordinates](nov30-map.md).
+
+## Presentation/audio update — 30 November 2026
 
 - Fixed public URL remains https://pythonfinal-online.ruiyixuan2.workers.dev.
 - Deployed game source: `10f7078` (public event presentation, continuous droplet movement, audio controls and independent result return).
