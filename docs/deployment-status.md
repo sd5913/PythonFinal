@@ -2,6 +2,19 @@
 
 First published: 28 November 2026.
 
+## Current update — 30 November 2026
+
+- Fixed public URL remains https://pythonfinal-online.ruiyixuan2.workers.dev.
+- Deployed game source: `10f7078` (public event presentation, continuous droplet movement, audio controls and independent result return).
+- Cloudflare version: `3e68a188-30f3-40bd-aa91-3ec018f5653e`.
+- Pre-deployment read-only D1 check found zero unexpired rooms. Existing local game services were not restarted.
+- Primary VS Code checkout and GitHub branch `feature/v3-cloud-integration` synchronized.
+- 79 Python tests passed in both the development checkout and primary checkout. Isolated local Worker/D1 tests and the three-client browser/WebSocket suite passed; see [November 30 changes](nov30-polish.md).
+- Actual public URL: HTTP homepage/health/online mode, exact hashes of updated JS/CSS/short audio, GitHub OAuth redirect, two unauthenticated socket rejections, settings volume persistence/localization, and MP3 decoding (1.83 seconds) passed.
+- The user reports real online multiplayer passed before this update. A new authenticated two-account cross-network match is still a real-user acceptance step; the local mock-GitHub suite and unauthenticated public socket checks do not replace it.
+
+## Initial release record — 28 November 2026
+
 - URL: https://pythonfinal-online.ruiyixuan2.workers.dev
 - Worker: pythonfinal-online
 - Source commit: 9034463812c28af56ee8d86c5d6198dacf0aa2df
