@@ -141,8 +141,7 @@ const GameUI = (() => {
     root().append(proceed);
   }
   function point(column, radius, offset = 0) {
-    const angle = ((column - .5) * 15 - 90 + offset) * Math.PI / 180;
-    return {x: 813 + Math.cos(angle) * radius, y: 767 + Math.sin(angle) * radius};
+    return BoardCoordinates.point(column, radius, offset);
   }
   // Match the four concentric boundaries in the supplied map artwork.
   const radii = {A: [339, 452], B: [452, 565], C: [565, 677]};
@@ -192,13 +191,13 @@ const GameUI = (() => {
         const key = crew.id + ":" + ship.number;
         const running = motions.get(key);
         const from = running ? pose(running, now) : {column: old.column, radius: ringCenter(old.ring),
-          rotation: (old.column - .5) * 15 + (old.direction === 1 ? 90 : -90)};
+          rotation: BoardCoordinates.heading(old.column, old.direction)};
         // The largest legal angular movement is three sectors. Unwrap across 24/1.
         const columns = ((ship.column - from.column + 36) % 24) - 12;
         motions.set(key, {
           column: from.column, columns, radius: from.radius, endRadius: ringCenter(ship.ring),
           rotation: from.rotation, turn: old.direction !== ship.direction
-            ? (running ? running.rotation + running.turn : from.rotation) + 180 - from.rotation : columns * 15,
+            ? (running ? running.rotation + running.turn : from.rotation) + 180 - from.rotation : -columns * 15,
           start: now, duration: old.direction !== ship.direction ? 600 : 350,
         });
       }
@@ -224,14 +223,14 @@ const GameUI = (() => {
     container.classList.toggle("shifting", mode === "shift");
     container.classList.toggle("placing", game.phase === "placement");
     const map = svg("svg", {viewBox: "0 0 1625 1536", "aria-label": "24列三圈棋盘", role: "group"});
-    map.append(svg("image", {href: "/static/assets/player-map.png", width: 1625, height: 1536, preserveAspectRatio: "none", class: "map-art"}));
+    map.append(svg("image", {href: "/static/assets/player-map.png?v=31", width: 1625, height: 1536, preserveAspectRatio: "none", class: "map-art"}));
     for (const ring of "ABC") {
       const [inner, outer] = radii[ring];
       for (let col = 1; col <= 24; col++) {
         const start = col - 1, end = col;
         const a = point(start + .5, outer), b = point(end + .5, outer);
         const c = point(end + .5, inner), d = point(start + .5, inner);
-        const path = svg("path", {d: `M${a.x} ${a.y} A${outer} ${outer} 0 0 1 ${b.x} ${b.y} L${c.x} ${c.y} A${inner} ${inner} 0 0 0 ${d.x} ${d.y}Z`,
+        const path = svg("path", {d: `M${a.x} ${a.y} A${outer} ${outer} 0 0 0 ${b.x} ${b.y} L${c.x} ${c.y} A${inner} ${inner} 0 0 1 ${d.x} ${d.y}Z`,
           class: "map-cell", id: `cell-${col}-${ring}`, role: "button", tabindex: "0", "aria-label": `${col}${ring}`});
         path.append(svg("title", {}));
         path.firstChild.textContent = col + ring;
@@ -296,7 +295,7 @@ const GameUI = (() => {
       if (mode === "confirm-attack" && target?.owner === crew.id && target.number === ship.number) {
         token.append(svg("circle", {r: 70, class: "attack-target-ring"}));
       }
-      const degrees = (ship.column - .5) * 15 + (ship.direction === 1 ? 90 : -90);
+      const degrees = BoardCoordinates.heading(ship.column, ship.direction);
       const heading = svg("g", {transform: `rotate(${degrees})`, class: "ship-heading"});
       const hull = svg("g", {class: "ship-hull"});
       hull.append(svg("image", {href: `/static/assets/${crew.fleet}-${ship.number}.png`, x: -43, y: -52, width: 86, height: 104}));
@@ -325,7 +324,7 @@ const GameUI = (() => {
       ghost.append(svg("circle", {r: 58}));
       const preview = svg("g", {});
       preview.append(svg("image", {href: `/static/assets/${myself().fleet}-${selected}.png`, x: -43, y: -52, width: 86, height: 104,
-        transform: `rotate(${(draft.column - .5) * 15 + (draft.direction === 1 ? 90 : -90)})`}));
+        transform: `rotate(${BoardCoordinates.heading(draft.column, draft.direction)})`}));
       ghost.append(preview);
       if (motions.has("draft")) {
         preview.firstChild.removeAttribute("transform");
@@ -346,7 +345,7 @@ const GameUI = (() => {
         button("确认部署", () => { command({type: "place_ship", ship: selected, ...draft}); draft = null; selected = null; }),
         button("转向", () => {
           const running = motions.get("draft");
-          const rotation = (draft.column - .5) * 15 + (draft.direction === 1 ? 90 : -90);
+          const rotation = BoardCoordinates.heading(draft.column, draft.direction);
           const from = running ? pose(running, performance.now()).rotation : rotation;
           const end = running ? running.rotation + running.turn : rotation;
           draft.direction *= -1;
@@ -648,14 +647,14 @@ const GameUI = (() => {
       layer.append(svg("image", {href: `/static/assets/${name}.png`, x: -width / 2, y: -height / 2,
         width, height, transform: `translate(${pos.x},${pos.y}) rotate(${rotation})`, class: "world-icon " + name}));
     }
-    for (const cell of world.nebulae) icon(cell, "nebula", 123, 86, (cell.column - .5) * 15);
+    for (const cell of world.nebulae) icon(cell, "nebula", 123, 86, BoardCoordinates.angle(cell.column));
     for (const cell of world.fragments) icon(cell, "fragment", 96, 109);
     for (const cell of world.trails) icon(cell, "trail", 86, 86);
     for (const cell of world.black_domains) icon(cell, "black-domain", 86, 86);
     if (world.droplet) {
       const d = world.droplet;
       // The round end is the head; the source image's head points down.
-      icon(d, "droplet", 69, 140, (d.column - .5) * 15 + (d.direction === 1 ? -90 : 90));
+      icon(d, "droplet", 69, 140, BoardCoordinates.angle(d.column) + (d.direction === 1 ? -90 : 90));
     }
     for (const [deck, pos] of Object.entries(deckPositions)) {
       const stack = svg("g", {class: "card-stack " + deck, transform: `translate(${pos.x},${pos.y})`});

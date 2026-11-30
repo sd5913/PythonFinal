@@ -45,7 +45,7 @@ def match(setup):
         finish(state)  # droplet at 24C, before placement
     for number in range(1, 6):
         for i, owner in enumerate("ab"):
-            command(room, owner, "place_ship", ship=number, column=number + i * 12, ring="B", direction=1)
+            command(room, owner, "place_ship", ship=number, column=number + i * 12, ring="B", direction=-1)
     with patch("app.events.secrets.randbelow", side_effect=[9, 5]):
         finish(state)  # fragments at 10C / 22A, then battle intro
     state["battle_starts_at"] = state["busy_until"] = 0
@@ -186,11 +186,11 @@ def test_four_dimensional_failure_teleports_into_collision(match):
     assert not state["pending"]
 
 
-@pytest.mark.parametrize("roll,ring,column,direction,black",[(1,"B",7,1,False),(6,"A",7,1,False),(11,"C",7,1,False),(16,"B",19,-1,False),(21,"B",13,1,True)])
+@pytest.mark.parametrize("roll,ring,column,direction,black",[(1,"B",19,1,False),(6,"A",19,1,False),(11,"C",19,1,False),(16,"B",7,-1,False),(21,"B",13,1,True)])
 def test_droplet_round_actions_and_single_start_marker(match,roll,ring,column,direction,black):
     state=match.game
     empty_world(state)
-    for owner,s in combat.living(state):s.update(column=20,ring="C")
+    for owner,s in combat.living(state):s.update(column=12,ring="C")
     d=state["world"]["droplet"]
     d.update(column=1,ring="B",direction=1)
     state["world"]["trails"]=[{"column":1,"ring":"B"}] if black else []
@@ -210,7 +210,7 @@ def test_droplet_radial_collision_and_phased_immunity(match):
     empty_world(state)
     state["world"]["droplet"].update(column=8,ring="B",direction=1)
     ship(match).update(column=8,ring="A")
-    ship(match,"b").update(column=9,ring="A",phased=True)
+    ship(match,"b").update(column=7,ring="A",phased=True)
     events.start_droplet_turn(state)
     with patch("app.events.secrets.randbelow",return_value=5):finish(state)
     assert ship(match)["destroyed"] and ship(match,"b")["damage"]==0

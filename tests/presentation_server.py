@@ -30,6 +30,9 @@ async def scenario(kind: str):
     if kind == "roll":
         state["pending"] = {"id": "fragment-public", "type": "fragment_check", "owner": "a", "number": 1,
                             "stage": "roll", "started_at": now-2.1, "until": now+10}
+    elif kind == "map-placement":
+        state["phase"] = "placement"
+        state["crews"]["a"]["ships"][0].update(column=None, ring=None)
     elif kind == "collision":
         state["pending"] = {"id": "collision-public", "type": "collision_roll", "owner": "a", "players": ["a", "b"],
                             "started_at": now-2.1, "until": now+10}
@@ -44,6 +47,6 @@ async def scenario(kind: str):
         d = {"column": 24, "ring": "B", "direction": 1}
         state["world"]["droplet"] = d
         state["world"]["droplet_motion"] = {"id": "flight", "started_at": now, "step_seconds": .55,
-             "path": [d] + [{**d, "column": i} for i in range(1, 7)]}
+             "path": [d] + [{**d, "column": 24-i} for i in range(1, 7)]}
     await broadcast(room)
     return {"ok": True}

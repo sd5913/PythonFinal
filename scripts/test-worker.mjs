@@ -256,12 +256,12 @@ try {
   let active=await state(restarted,s=>s.game?.phase==='battle'&&s.game.world.fragments.length===2&&!s.game.resolving);
   const own=crew(active,a.player_id);
   const moving=own.ships.find(s=>!s.phased&&![...active.game.world.fragments,active.game.world.droplet,...active.game.world.nebulae]
-    .some(t=>t.ring==='A'&&(t.column===s.column||t.column===s.column%24+1)));
+    .some(t=>t.ring==='A'&&(t.column===s.column||t.column===(s.column+22)%24+1)));
   assert(moving,'an unblocked ship is available');
   send(restarted,'shift',{ship:moving.number,ring:'A'});
   await state(restarted,s=>!s.game?.resolving&&crew(s,a.player_id)?.ships[moving.number-1].ring==='A');
   send(restarted,'set_gear',{ship:moving.number,gear:1});
-  const moved=await state(restarted,s=>!s.game?.resolving&&crew(s,a.player_id)?.ships[moving.number-1].column===moving.column%24+1);
+  const moved=await state(restarted,s=>!s.game?.resolving&&crew(s,a.player_id)?.ships[moving.number-1].column===(moving.column+22)%24+1);
   assert.equal(crew(moved,a.player_id).ships[moving.number-1].gear,1);
   console.log('V3 Worker: automatic droplet spawn, fragment spawn, intro and stepwise movement passed.');
   if(process.env.PLAYWRIGHT_MODULE){

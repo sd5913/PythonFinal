@@ -5,6 +5,7 @@ import time
 
 from . import game as rules
 from . import events
+from .coordinates import advance_column
 
 STEP_SECONDS = 0.36
 ITEMS = ("energy", "missile", "probe", "repair")
@@ -274,7 +275,7 @@ def advance(game):
             if ship["destroyed"] or ship.get("phased") or not lane["remaining"] or lane.get("waiting"):
                 continue
             old = ship["column"]
-            ship["column"] = (old - 1 + ship["direction"]) % 24 + 1
+            ship["column"] = advance_column(old, ship["direction"])
             lane["remaining"] -= 1
             lane["waiting"] = True
             effect(game, "move", lane["owner"], ship, from_column=old, from_ring=ship["ring"])

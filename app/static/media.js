@@ -45,8 +45,7 @@ const GameMedia = (() => {
     player.play().catch(() => audio.delete(player));
   }
   function point(column, ring) {
-    const angle = ((column - .5) * 15 - 90) * Math.PI / 180;
-    return {x: 813 + Math.cos(angle) * radii[ring], y: 767 + Math.sin(angle) * radii[ring]};
+    return BoardCoordinates.point(column, radii[ring]);
   }
   function refresh() {
     for (const icon of document.querySelectorAll(".world-icon.droplet")) icon.style.opacity = dropletJobs ? "0" : "";
@@ -77,7 +76,7 @@ const GameMedia = (() => {
     const pos = point(event.column, event.ring);
     const options = {
       color: event.fleet, number: event.number, x: pos.x, y: pos.y,
-      rotation: ((event.column - .5) * 15 + (event.direction === 1 ? 90 : -90)) * Math.PI / 180,
+      rotation: BoardCoordinates.heading(event.column, event.direction) * Math.PI / 180,
       scale: .8, duration,
       hideShip: !hideHull,
     };
@@ -86,7 +85,7 @@ const GameMedia = (() => {
       options.path = Array.from({length: 25}, (_, i) => {
         const t = i / 24;
         const radius = radii[event.from_ring] + (radii[event.ring] - radii[event.from_ring]) * t;
-        const angle = ((event.from_column + delta * t - .5) * 15 - 90) * Math.PI / 180;
+        const angle = (BoardCoordinates.angle(event.from_column + delta * t) - 90) * Math.PI / 180;
         return {x: (813 + Math.cos(angle) * radius) * sizeFactor, y: (767 + Math.sin(angle) * radius) * sizeFactor};
       });
     }
@@ -181,7 +180,7 @@ const GameMedia = (() => {
     for (let i = 0; i < path.length - 1; i++) for (let n = 0; n < 12; n++) {
       const t = n / 12, a = path[i], b = path[i+1];
       const radius = radii[a.ring] + (radii[b.ring] - radii[a.ring]) * t;
-      const angle = ((a.column + (b.column - a.column) * t - .5) * 15 - 90) * Math.PI / 180;
+      const angle = (BoardCoordinates.angle(a.column + (b.column - a.column) * t) - 90) * Math.PI / 180;
       timedPath.push({x: (813 + Math.cos(angle) * radius) * factor, y: (767 + Math.sin(angle) * radius) * factor});
     }
     const end = path.at(-1), endPos = point(end.column, end.ring);

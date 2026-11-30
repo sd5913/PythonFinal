@@ -23,7 +23,7 @@ def match():
     for number in range(1, 6):
         for offset, owner in enumerate("abc"):
             game.apply(room, owner, {"type": "place_ship", "ship": number,
-                                    "column": (number - 1) * 3 + offset + 1, "ring": "B", "direction": 1})
+                                    "column": (number - 1) * 3 + offset + 1, "ring": "B", "direction": -1})
     room.game["battle_starts_at"] = 0
     finish(room.game)
     return room

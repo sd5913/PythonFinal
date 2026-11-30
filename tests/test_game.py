@@ -52,7 +52,7 @@ def battle(room):
     for number in range(1, 6):
         for actor in ["a", "b"]:
             column = (number + 22) % 24 + 1 if actor == "a" else number + 11
-            apply(room, actor, "place_ship", ship=number, column=column, ring="B", direction=1)
+            apply(room, actor, "place_ship", ship=number, column=column, ring="B", direction=-1)
     room.game["battle_starts_at"] = room.game["busy_until"] = 0
     settle(room)
 
@@ -168,7 +168,7 @@ def test_no_illegal_jump_no_negative_energy_and_zero_gear_turn(room):
     with pytest.raises(game.RuleError):
         apply(room, "a", "shift", ship=1, ring="C")
     apply(room, "a", "turn_ship", ship=1)
-    assert crew["ships"][0]["direction"] == -1
+    assert crew["ships"][0]["direction"] == 1
     crew["energy"] = 1
     with pytest.raises(game.RuleError):
         apply(room, "a", "set_gear", ship=1, gear=3)

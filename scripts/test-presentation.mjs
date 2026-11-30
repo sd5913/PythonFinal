@@ -46,6 +46,17 @@ try {
  assert.equal(await pages[0].locator('.energy-block:not(.spent)').count(),120);
  const big=await pages[0].locator('.energy-block').first().boundingBox();
  const small=await pages[1].locator('.energy-block').first().boundingBox();assert(big.height<small.height);
+ // Every sector center must hit exactly its own A/B/C path, using paper angles.
+ for(const page of pages)assert.equal(await page.evaluate(()=>{
+  const map=document.querySelector('.board-canvas svg'),point=map.createSVGPoint();let checked=0;
+  for(let column=1;column<=24;column++)for(const [ring,radius] of Object.entries({A:395.5,B:508.5,C:621})){
+   const angle=(-90-(column-.5)*15)*Math.PI/180;
+   point.x=813+Math.cos(angle)*radius;point.y=767+Math.sin(angle)*radius;
+   const hit=[...map.querySelectorAll('.map-cell')].filter(cell=>cell.isPointInFill(point));
+   if(hit.length!==1||hit[0].id!==`cell-${column}-${ring}`)throw new Error(`Coordinate mismatch ${column}${ring}`);
+   checked++;
+  }return checked;
+ }),72);
  if(process.env.PRESENTATION_SHOTS)await pages[0].screenshot({path:process.env.PRESENTATION_SHOTS+'/nov30-energy.png'});
  // Attack goes through the real server and three independent WebSockets.
  peers[0].ws.send(JSON.stringify({type:'attack',ship:1,target_owner:'b',target_ship:1}));await settled();
@@ -89,6 +100,18 @@ try {
  assert.equal(peers[0].state.game,null);assert.equal(peers[1].state.game.phase,'finished');
  for(const index of [1,2]){await pages[index].locator('.return-lobby').click();await settled();}
  assert(peers.every(peer=>peer.state.game===null));
+ // Real pointer selection must send the same coordinate shown on the paper map.
+ await scenario('map-placement');
+ const page=pages[0];await page.locator('.tray-ship').click();
+ const pos=await page.evaluate(()=>{
+  const svg=document.querySelector('.board-canvas svg'),p=svg.createSVGPoint();
+  const angle=-97.5*Math.PI/180;p.x=813+Math.cos(angle)*395.5;p.y=767+Math.sin(angle)*395.5;
+  const screen=p.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y};
+ });
+ await page.mouse.click(pos.x,pos.y);
+ assert((await page.locator('.ship-menu').innerText()).includes('1A'));
+ await page.locator('.ship-menu button').filter({hasText:'Confirm placement'}).click();await settled();
+ assert.equal(peers[0].state.game.crews[0].ships[0].column,1);
  // Two independent clients create and join a fresh room after returning.
  const a=await(await fetch(origin+'/api/rooms',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'newA'})})).json();
  const b=await(await fetch(origin+'/api/rooms/'+a.room_code+'/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'newB'})})).json();
@@ -97,7 +120,7 @@ try {
   const state=once(ws,'message');await once(ws,'open');ws.send(JSON.stringify(identity));assert(JSON.parse((await state)[0]).players.length===2);
  }
  assert.deepEqual(errors,[]);
- console.log('PASS: 3 real clients; public spinning dice, hit sparks, 120 energy icons, cards/audio, localized 2s turn intro, one droplet sound, mute, independent result return and new-room sockets.');
+ console.log('PASS: 3 real clients; all 72 paper-map hit regions, actual pointer placement, public spinning dice, hit sparks, 120 energy icons, cards/audio, localized turn intro, one droplet sound, mute, independent result return and new-room sockets.');
 }catch(error){console.error(logs);throw error;}
 finally{
  for(const {ws} of peers)ws.close();if(browser)await browser.close();

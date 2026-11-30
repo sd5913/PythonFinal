@@ -4,9 +4,10 @@ import secrets
 import time
 
 from . import combat, game as rules
+from .coordinates import advance_column
 
-NEBULAE = [(1, "C"), (3, "B"), (6, "A"), (9, "C"), (11, "B"),
-           (14, "A"), (17, "C"), (19, "B"), (22, "A")]
+NEBULAE = [(24, "C"), (22, "B"), (19, "A"), (16, "C"), (14, "B"),
+           (11, "A"), (8, "C"), (6, "B"), (3, "A")]
 CARDS = {
     "nebula": [("gear-up", 4), ("gear-down", 4), ("get-missile", 3),
                ("get-probe", 3), ("nebula-energy", 6), ("meteor", 4)],
@@ -241,7 +242,7 @@ def advance(game):
                 path = [old]
                 if old["ring"] != d["ring"]:
                     path.append(copy.copy(d))
-                path.extend({**d, "column": (d["column"] - 1 + d["direction"] * i) % 24 + 1}
+                path.extend({**d, "column": advance_column(d["column"], d["direction"], i)}
                             for i in range(1, steps + 1))
                 game["world"]["droplet_motion"] = {"id": p["id"], "started_at": started,
                     "step_seconds": .55, "path": path}
@@ -270,7 +271,7 @@ def advance(game):
             action["marked"] = True
         if action["remaining"]:
             old = copy.copy(d)
-            d["column"] = (d["column"] - 1 + d["direction"]) % 24 + 1
+            d["column"] = advance_column(d["column"], d["direction"])
             action["remaining"] -= 1
             droplet_move(game, old)
         else:
