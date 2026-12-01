@@ -2,7 +2,15 @@
 
 First published: 28 November 2026.
 
-## Current update — approved paper map, 30 November 2026
+## Current update — round forecasts, 1 December 2026
+
+- Deployed source `438003f`; Cloudflare version `0dfab11f-f026-4aac-803c-d6e4c02aabde`. Same fixed public URL.
+- Deployment handoffs show owner-only two-second notices. Each round's public droplet roll now precedes its first living player's turn; the persisted plan highlights visited cells orange until execution after all player turns, without a reroll.
+- 99 Python tests passed in both checkouts. Three real LAN/browser clients and isolated local Worker/D1/OAuth/reconnect tests passed. Public asset hashes, health/login checks and client-rendered forecast/notice fixtures passed. Public client fixtures do not mutate server games or substitute for a real two-account cross-network match.
+- One unexpired cloud room existed before release; the user explicitly approved immediate updating and restarting play. Existing room data was not deleted, and local services were not restarted. Start a fresh match after refreshing to use the new flow from round one.
+- See [December 1 mechanism details](dec01-forecast.md).
+
+## Approved paper map — 30 November 2026
 
 - Deployed game source: `6bb929c`; Cloudflare version: `d42ded56-0e1b-4ee5-a70b-fb157d7a651c`.
 - Same public URL: https://pythonfinal-online.ruiyixuan2.workers.dev.
