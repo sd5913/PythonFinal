@@ -62,6 +62,19 @@ try {
  peers[0].ws.send(JSON.stringify({type:'attack',ship:1,target_owner:'b',target_ship:1}));await settled();
  assert(peers.every(peer=>peer.state.game.effects.some(e=>e.kind==='hit')));
  for(const page of pages){assert(await page.locator('canvas.battle-effect').count()>0,'hit sparks visible to attacker, defender and observer');}
+ await scenario('deployment-notice');
+ assert(await pages[0].locator('.turn-intro').isVisible());
+ assert.equal(await pages[1].locator('.turn-intro').count(),0);
+ assert.equal(await pages[0].locator('.turn-intro').innerText(),'Your turn');
+ assert(await pages[0].locator('.game-layout').evaluate(e=>e.inert));
+ await delay(2100);assert.equal(await pages[0].locator('.turn-intro').count(),0);
+ await scenario('forecast');
+ for(const page of pages){
+  assert.equal(await page.locator('.droplet-forecast').count(),7);
+  assert.equal(await page.locator('#cell-24-A.droplet-forecast').count(),1);
+  assert.equal(await page.locator('#cell-24-B.droplet-forecast').count(),0);
+  assert.equal(await page.locator('#cell-23-A').evaluate(e=>getComputedStyle(e).fill),'rgba(255, 139, 38, 0.4)');
+ }
  await scenario('roll');
  for(const page of pages){
   assert(await page.locator('.fragment_check').isVisible());
@@ -81,6 +94,7 @@ try {
  await delay(2000);assert.equal(await pages[0].locator('.turn-intro').count(),0);
  await pages[0].locator('#language-button').click();
  await scenario('droplet');
+ for(const page of pages)assert.equal(await page.locator('.droplet-forecast').count(),0);
  for(const page of pages)assert.equal(await page.locator('canvas.droplet-flight').count(),1);
  // A repeated state packet must not restart motion or audio.
  peers[0].ws.send(JSON.stringify({type:'test_signal'}));await settled();await delay(400);

@@ -21,7 +21,11 @@ def finish(state):
 
 
 def command(room, owner, kind, **fields):
-    game.apply(room, owner, {"type": kind, **fields})
+    if kind == "place_ship":
+        with patch("time.time", return_value=max(__import__('time').time(), room.game.get("turn_starts_at", 0))):
+            game.apply(room, owner, {"type": kind, **fields})
+    else:
+        game.apply(room, owner, {"type": kind, **fields})
 
 
 @pytest.fixture
@@ -46,7 +50,7 @@ def match(setup):
     for number in range(1, 6):
         for i, owner in enumerate("ab"):
             command(room, owner, "place_ship", ship=number, column=number + i * 12, ring="B", direction=-1)
-    with patch("app.events.secrets.randbelow", side_effect=[9, 5]):
+    with patch("app.events.secrets.randbelow", side_effect=[9, 5, 0]):
         finish(state)  # fragments at 10C / 22A, then battle intro
     state["battle_starts_at"] = state["busy_until"] = 0
     return room
@@ -194,9 +198,10 @@ def test_droplet_round_actions_and_single_start_marker(match,roll,ring,column,di
     d=state["world"]["droplet"]
     d.update(column=1,ring="B",direction=1)
     state["world"]["trails"]=[{"column":1,"ring":"B"}] if black else []
+    state["world"]["droplet_plan"] = {"id":"test-plan", "roll":roll, "path":events.droplet_path(d,roll)}
     state["turn_index"]=1
     combat.next_turn(state)
-    assert state["pending"]["type"]=="droplet_roll" and state["round"]==1
+    assert state["pending"] is None and state["round"]==1 and state["droplet_action"]
     with patch("app.events.secrets.randbelow",return_value=roll-1):finish(state)
     assert (d["ring"],d["column"],d["direction"])==(ring,column,direction)
     markers=state["world"]["black_domains" if black else "trails"]

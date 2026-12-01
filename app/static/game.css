@@ -293,3 +293,5 @@ body:has(.match-view) .settings-button { top: 3px; right: 12px; width: 32px; min
 .volume-control input { flex: 1; min-width: 0; accent-color: #79e4f3; }
 .volume-control output { min-width: 4ch; font-variant-numeric: tabular-nums; }
 .battle-effect { z-index: 2100; }
+
+.map-cell.droplet-forecast { fill: #ff8b2666; stroke: #ffad51; stroke-width: 2; }

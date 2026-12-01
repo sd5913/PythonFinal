@@ -248,6 +248,7 @@ try {
   const occupied=new Set();
   let column=1;
   for(let number=1;number<=5;number++)for(const [ws,identity] of [[restarted,a],[after,b]]){
+    if(number!==1||identity!==a)await state(ws,s=>s.game?.phase==='placement'&&!s.game.resolving&&s.game.current_player===identity.player_id);
     while(occupied.has(column+'B')||(droplet.column===column&&droplet.ring==='B'))column++;
     const cell=column++;occupied.add(cell+'B');
     send(ws,'place_ship',{ship:number,column:cell,ring:'B',direction:1});

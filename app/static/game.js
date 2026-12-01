@@ -234,6 +234,7 @@ const GameUI = (() => {
           class: "map-cell", id: `cell-${col}-${ring}`, role: "button", tabindex: "0", "aria-label": `${col}${ring}`});
         path.append(svg("title", {}));
         path.firstChild.textContent = col + ring;
+        if (game.world?.droplet_plan?.path.slice(1).some(cell => cell.column === col && cell.ring === ring)) path.classList.add("droplet-forecast");
         if (game.phase === "placement" && occupied(col, ring)) path.classList.add("occupied-cell");
         if (mode === "shift" && myShip()) {
           const active = col === myShip().column && Math.abs("ABC".indexOf(ring) - "ABC".indexOf(myShip().ring)) === 1;
@@ -693,7 +694,7 @@ const GameUI = (() => {
       return overlay;
     }
     const panel = el("div", "event-card world-panel");
-    const title = p.type === "fragment_check" ? "四维空间留存判定" : p.type === "droplet_roll" ? "水滴的回合"
+    const title = p.type === "fragment_check" ? "四维空间留存判定" : p.type === "droplet_roll" ? p.forecast ? "本轮水滴行动预告" : "水滴的回合"
       : p.purpose === "fragments" ? "四维空间碎块将出现在" : p.purpose === "teleport" ? "舰船将被传送至：" : "水滴将出现在";
     panel.append(el("h3", "", title));
     if (p.owner && p.number) {
@@ -735,6 +736,7 @@ const GameUI = (() => {
 
   function eventOverlay() {
     const pending = game.pending;
+    if (pending?.forecast && Date.now() / 1000 < game.battle_starts_at) return null;
     const worldOverlay = worldEventOverlay(pending);
     if (worldOverlay) return worldOverlay;
     if (mode !== "scan-question" && !pending) return null;
@@ -786,7 +788,7 @@ const GameUI = (() => {
     const phaseText = game.phase === "finished" ? "对局结束" : game.phase === "roles" ? "秘密配置舰种" : game.phase === "placement" ? "轮流部署舰船" : "第 " + game.round + " 轮 · " + captain(current()) + "的回合";
     root().append(header(phaseText, game.phase === "placement" ? "每人每次部署一艘 · 初始0档 · 确认后轮到下一位舰长" : "位置公开 / 舰种隐藏 · V3 星云与水滴事件"));
     const layout = el("div", "game-layout");
-    layout.inert = game.phase === "roles" || game.phase === "finished" || (game.phase === "battle" && Date.now() / 1000 < Math.max(game.battle_starts_at, game.turn_starts_at || 0));
+    layout.inert = game.phase === "roles" || game.phase === "finished" || (["placement", "battle"].includes(game.phase) && Date.now() / 1000 < Math.max(game.battle_starts_at, game.turn_starts_at || 0));
     const field = el("div", "battle-field");
     const dock = el("div", "board-dock");
     if ((draft && game.phase === "placement") || (selected && game.phase === "battle" && canAct())) {
@@ -825,7 +827,7 @@ const GameUI = (() => {
     if (game.phase === "roles") root().append(rolesOverlay());
     if (game.phase === "battle" && Date.now() / 1000 < game.battle_starts_at) {
       const intro = el("div", "game-overlay battle-intro"); intro.append(el("h2", "", "战斗开始")); root().append(intro);
-    } else if (game.phase === "battle" && game.current_player === me && Date.now() / 1000 >= (game.turn_announced_at || 0) && Date.now() / 1000 < (game.turn_starts_at || 0)) {
+    } else if (["placement", "battle"].includes(game.phase) && game.current_player === me && Date.now() / 1000 >= (game.turn_announced_at || 0) && Date.now() / 1000 < (game.turn_starts_at || 0)) {
       const notice = el("div", "game-overlay turn-intro"); notice.append(el("h2", "", "你的回合")); root().append(notice);
     }
     if (game.phase === "finished") {

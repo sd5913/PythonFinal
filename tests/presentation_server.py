@@ -33,6 +33,14 @@ async def scenario(kind: str):
     elif kind == "map-placement":
         state["phase"] = "placement"
         state["crews"]["a"]["ships"][0].update(column=None, ring=None)
+    elif kind == "deployment-notice":
+        state["phase"] = "placement"
+        state["crews"]["a"]["ships"][0].update(column=None, ring=None)
+        state.update(turn_announced_at=now, turn_starts_at=now+2, busy_until=now+2)
+    elif kind == "forecast":
+        from app.events import droplet_path
+        state["world"]["droplet_plan"] = {"id":"forecast", "roll":6,
+            "path":droplet_path({"column":24,"ring":"B","direction":1},6)}
     elif kind == "collision":
         state["pending"] = {"id": "collision-public", "type": "collision_roll", "owner": "a", "players": ["a", "b"],
                             "started_at": now-2.1, "until": now+10}
@@ -44,6 +52,7 @@ async def scenario(kind: str):
     elif kind == "finished":
         state.update(phase="finished", winner="a", finished_at=now)
     elif kind == "droplet":
+        state["world"].pop("droplet_plan", None)
         d = {"column": 24, "ring": "B", "direction": 1}
         state["world"]["droplet"] = d
         state["world"]["droplet_motion"] = {"id": "flight", "started_at": now, "step_seconds": .55,

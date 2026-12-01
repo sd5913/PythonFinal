@@ -144,8 +144,53 @@ def resume_contact(game, p):
         game["contacts"].insert(0, p["contact"])
 
 
-def start_droplet_turn(game):
-    pending(game, "droplet_roll", 4, stage="roll")
+def start_droplet_turn(game, forecast=False):
+    # Missing forecast on old saved pending rolls retains its original execution.
+    pending(game, "droplet_roll", 4, stage="roll", forecast=forecast)
+    if forecast and game["battle_starts_at"] > time.time():
+        game["pending"]["started_at"] = game["battle_starts_at"]
+        game["pending"]["until"] = game["due_at"] = game["busy_until"] = game["battle_starts_at"] + 4
+
+
+def droplet_path(droplet, roll):
+    d = copy.copy(droplet)
+    path = [copy.copy(d)]
+    if 6 <= roll <= 15:
+        index = "ABC".index(d["ring"]) + (-1 if roll <= 10 else 1)
+        d["ring"] = "ABC"[max(0, min(2, index))]
+        if d["ring"] != path[0]["ring"]:
+            path.append(copy.copy(d))
+    elif 16 <= roll <= 20:
+        d["direction"] *= -1
+    path.extend({**d, "column": advance_column(d["column"], d["direction"], i)}
+                for i in range(1, (12 if roll >= 21 else 6) + 1))
+    return path
+
+
+def execute_droplet_plan(game):
+    plan = game["world"].pop("droplet_plan", None)
+    if plan is None:  # Compatible with an already-running pre-forecast round.
+        start_droplet_turn(game)
+        return
+    start_droplet_motion(game, plan)
+    # Begin the first forward segment immediately, or await radial arrival.
+    if not game["droplet_action"].get("arriving"):
+        advance(game)
+
+
+def start_droplet_motion(game, plan):
+    d = game["world"]["droplet"]
+    path = plan["path"]
+    started = time.time()
+    game["world"]["droplet_motion"] = {"id": plan["id"], "started_at": started,
+        "step_seconds": .55, "path": path}
+    game["droplet_action"] = {"remaining": 12 if plan["roll"] >= 21 else 6,
+        "black": plan["roll"] >= 21, "marked": False, "started_at": started, "completed": 0}
+    d["direction"] = path[-1]["direction"]
+    if path[0]["ring"] != path[1]["ring"]:
+        old = copy.copy(d)
+        d["ring"] = path[1]["ring"]
+        droplet_move(game, old)
 
 
 def droplet_hit(game):
@@ -213,11 +258,13 @@ def advance(game):
                 cell = {k: p["coordinate"][k] for k in ("column", "ring")}
                 if p["purpose"] == "droplet":
                     game["world"]["droplet"] = {**cell, "direction": 1}
-                    # During initial setup there are no ships yet.
+                    # Announce the first deployment only after spawn presentation.
+                    rules.announce_placement(game)
+                    return True
                 elif p["purpose"] == "fragments":
                     game["world"]["fragments"] = [cell, opposite(cell)]
                     game["battle_starts_at"] = time.time() + 2
-                    combat.begin_turn(game)
+                    combat.begin_round(game)
                 else:
                     ship = game["crews"][p["owner"]]["ships"][p["number"] - 1]
                     ship.update(**cell, phased=False)
@@ -229,27 +276,15 @@ def advance(game):
             if p["stage"] == "roll":
                 p.update(stage="result", roll=secrets.randbelow(24) + 1, until=time.time() + 2)
             else:
-                roll, d = p["roll"], game["world"]["droplet"]
                 game["pending"] = None
-                old = copy.copy(d)
-                if 6 <= roll <= 15:
-                    index = "ABC".index(d["ring"]) + (-1 if roll <= 10 else 1)
-                    d["ring"] = "ABC"[max(0, min(2, index))]
-                elif 16 <= roll <= 20:
-                    d["direction"] *= -1
-                steps = 12 if roll >= 21 else 6
-                started = time.time()
-                path = [old]
-                if old["ring"] != d["ring"]:
-                    path.append(copy.copy(d))
-                path.extend({**d, "column": advance_column(d["column"], d["direction"], i)}
-                            for i in range(1, steps + 1))
-                game["world"]["droplet_motion"] = {"id": p["id"], "started_at": started,
-                    "step_seconds": .55, "path": path}
-                game["droplet_action"] = {"remaining": steps, "black": roll >= 21,
-                    "marked": False, "started_at": started, "completed": 0}
-                if old["ring"] != d["ring"]:
-                    droplet_move(game, old)
+                plan = {"id": p["id"], "round": game["round"], "roll": p["roll"],
+                        "path": droplet_path(game["world"]["droplet"], p["roll"])}
+                if p.get("forecast"):
+                    game["world"]["droplet_plan"] = plan
+                    combat.begin_turn(game)
+                    return True
+                start_droplet_motion(game, plan)
+                if game["droplet_action"].get("arriving"):
                     return True
         if game["pending"]:
             game["due_at"] = game["busy_until"] = game["pending"]["until"]
@@ -277,7 +312,7 @@ def advance(game):
         else:
             game["droplet_action"] = None
             game["round"] += 1
-            combat.begin_turn(game)
+            combat.begin_round(game)
         return True
     return False
 

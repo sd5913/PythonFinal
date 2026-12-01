@@ -6,6 +6,7 @@ from app import events, combat
 @pytest.fixture
 def legacy_world(monkeypatch):
     monkeypatch.setattr(events, "initialize", lambda state: None)
+    monkeypatch.setattr("app.game.announce_placement", lambda state: None)
 
     def spawn(state, purpose):
         if purpose == "fragments":

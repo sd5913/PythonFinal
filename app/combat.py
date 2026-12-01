@@ -127,12 +127,18 @@ def begin_turn(game):
     # The authoritative deadline keeps all passive events behind the turn notice.
 
 
+def begin_round(game):
+    game["turn_index"] = next(i for i, owner in enumerate(game["order"])
+                              if not game["crews"][owner]["eliminated"])
+    events.start_droplet_turn(game, forecast=True)
+
+
 def next_turn(game):
     for _ in game["order"]:
         game["turn_index"] = (game["turn_index"] + 1) % len(game["order"])
         if game["turn_index"] == 0:
             if game.get("world", {}).get("droplet"):
-                events.start_droplet_turn(game)
+                events.execute_droplet_plan(game)
                 return
             game["round"] += 1
         actor = game["order"][game["turn_index"]]
@@ -233,6 +239,9 @@ def advance(game):
     if not game["due_at"] or time.time() < game["due_at"]:
         return
     game["due_at"] = 0
+    if game["phase"] == "placement" and not game["pending"]:
+        game["busy_until"] = 0
+        return
     if game.get("turn_notice_pending"):
         if time.time() < game["turn_starts_at"]:
             game["due_at"] = game["busy_until"] = game["turn_starts_at"]

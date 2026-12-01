@@ -4,6 +4,7 @@ const I18n = (() => {
   let language = "en";
   let names = [];
   const catalog = {
+    "本轮水滴行动预告":"Droplet forecast for this round", "请等待回合提示完成。":"Wait for the turn announcement.",
     "全局音量":"Master volume", "最后存活的是":"Last surviving fleet: ", "本局平局":"Draw", "回到大厅":"Back to lobby", "对局尚未结束。":"The match has not ended yet.", "请等待结算展示完成。":"Please wait for the result.",
     "使用 GitHub 登录":"Sign in with GitHub","退出登录":"Sign out","分享邀请":"Share invite","接受邀请":"Accept invite",
     "有一则房间邀请。加入后，你的 GitHub 用户名会显示给队友。":"You have a room invitation. Your GitHub username will be visible to your crew.",

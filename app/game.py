@@ -61,6 +61,12 @@ def log(game, player_id, text, kind="action"):
                          "player_id": player_id, "text": text, "kind": kind})
 
 
+def announce_placement(game):
+    game["turn_announced_at"] = time.time()
+    game["turn_starts_at"] = time.time() + 2
+    game["due_at"] = game["busy_until"] = game["turn_starts_at"]
+
+
 def begin_turn(game):
     combat.begin_turn(game)
 
@@ -165,6 +171,7 @@ def apply(room, player_id, message):
         require(game["phase"] == "placement", "当前不在棋盘部署阶段。")
         require(player_id == game["order"][game["turn_index"]], "请等待其他舰长部署。")
         require(not game["pending"], "请等待水滴生成完成。")
+        require(time.time() >= game.get("turn_starts_at", 0), "请等待回合提示完成。")
         ship = ship_for(crew, message.get("ship"))
         require(ship["ring"] is None, "该舰船已经部署。")
         ring, column, direction = message.get("ring"), message.get("column"), message.get("direction")
@@ -188,6 +195,7 @@ def apply(room, player_id, message):
                 index = (game["turn_index"] + offset) % len(game["order"])
                 if any(s["ring"] is None for s in game["crews"][game["order"][index]]["ships"]):
                     game["turn_index"] = index
+                    announce_placement(game)
                     break
         return None
     require(game["phase"] == "battle", "请先完成舰船部署。")
