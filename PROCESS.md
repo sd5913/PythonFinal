@@ -1,12 +1,12 @@
 # Development process
 
-We developed Dark Campaign from an existing physical board game into a browser-based multiplayer game. Each week combined testing and refinement of the previous version with the addition of another part of the game. Week numbers below refer to project development weeks, rather than the course's teaching-week numbers. This record covers work through 1 December 2026.
+Dark Campaign is an original spaceflight-themed strategy game designed by RuiYixuan, with both paper and digital versions. For this project, our team developed its browser-based multiplayer version. Each week combined testing and refinement of the previous version with the addition of another part of the game. Week numbers below refer to project development weeks, rather than the course's teaching-week numbers. This record covers work through 1 December 2026.
 
 ## Week 1: Defining the digital game and building a multiplayer prototype
 
 *30 October–5 November 2026*
 
-We clarified the physical game's rules and chose a browser interface with a Python server. We prioritised a small playable multiplayer loop before adding combat and environmental events. The first version supported 2–4 players, room creation and joining, readiness, fleet selection, secret role assignment, turn-based deployment, gear changes, radial movement and passive movement.
+We clarified the rules shared by the paper and digital versions and chose a browser interface with a Python server for the digital version. We prioritised a small playable multiplayer loop before adding combat and environmental events. The first version supported 2–4 players, room creation and joining, readiness, fleet selection, secret role assignment, turn-based deployment, gear changes, radial movement and passive movement.
 
 Early checks highlighted the importance of cleaning up seats when players refreshed or left. We added seat release and host handover so abandoned connections would not block the lobby. We also kept hidden ship roles in each owner's individual server response, rather than sending them to every browser and hiding them visually. The repository was transferred to the course organisation while preserving its history.
 

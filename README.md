@@ -6,7 +6,7 @@
 
 Several fleets have survived an interstellar war that destroyed their civilisation. Carrying the seeds of hope, they set out across the cosmos in search of a new home. But their remaining energy reserves cannot sustain every fleet's journey. To reach their destination, they must turn against one another, seizing resources and fighting to survive in the darkness of space.
 
-Dark Campaign is a browser-based strategy game for 2–4 players, adapted from our physical board game. Rival fleets manoeuvre across a shared orbital map. Everyone can see where ships are, but only their commander knows which ships are scouts, attack ships or the mothership.
+Dark Campaign is an original spaceflight-themed strategy game designed by RuiYixuan, with both paper and digital versions. This browser-based digital version supports 2–4 players. Rival fleets manoeuvre across a shared orbital map. Everyone can see where ships are, but only their commander knows which ships are scouts, attack ships or the mothership.
 
 Protect your mothership, uncover your opponents' hidden roles and destroy their motherships to become the last surviving fleet.
 
