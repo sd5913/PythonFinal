@@ -34,6 +34,6 @@ The same rulebook is available through the book icon inside the game.
 
 Use the language button to switch between English and Chinese, the book icon to check the rules, and Settings to adjust the volume.
 
-Team roles are listed in [Contributions](CONTRIBUTIONS.md). For local setup and technical details, see the [development guide](README-development.md).
+Team roles are listed in [Contributions](CONTRIBUTIONS.md).
 
 See [process](PROCESS.md) for the development process, user testing, design changes, and AI usage.
