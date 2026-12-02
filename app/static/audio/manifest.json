@@ -16,5 +16,11 @@
   "deprecated": [
     "水滴飞行.mp3"
   ],
-  "notes": "保留原始文件名。没有单独的受击音效，使用飞船碰撞作为受击音效。"
+  "notes": "保留原始文件名。没有单独的受击音效，使用飞船碰撞作为受击音效。",
+  "source": {
+    "platform": "Pixabay",
+    "url": "https://pixabay.com/sound-effects/",
+    "scope": "All sound effects",
+    "collected_and_edited_by": "HouZhangxin"
+  }
 }

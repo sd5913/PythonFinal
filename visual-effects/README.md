@@ -31,7 +31,7 @@
 
 每个 `Player` 同时播放一个事件，新事件会取消旧事件；多个独立图层可并行播放。接口和效果已经分离；现有游戏已完成 SVG 棋盘坐标映射和显示层适配，演示入口仍可独立运行。
 
-素材来源：舰船来自用户指定的 [PythonFinal 仓库](https://github.com/sd5913/PythonFinal)，水滴来自用户附件。素材原作者及授权信息沿用项目组的权属安排，本包不新增素材授权声明。
+素材来源：本包使用的舰船、水滴等美术资产均由 RuiYixuan 手绘制作，美术资产制作没有 AI 参与。全部特效由 GaoHeming 使用 Codex 辅助生成，并接入游戏。游戏使用的全部音效由 HouZhangxin 从 [Pixabay](https://pixabay.com/sound-effects/) 收集并编辑。
 
 ## 命名约定
 

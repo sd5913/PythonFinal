@@ -90,7 +90,7 @@ This public record was assembled retrospectively on 2 December from the developm
 | Integrate complete game source into the default branch and check it | RuiYixuan, with Codex assistance | Completed on 2 December: the complete game branch was merged into main and all 99 Python tests passed locally. The source merge is recorded in Git history; remote CI results are available through the Actions link. |
 | Add project aims, runtime requirements and shared evidence links | RuiYixuan, with Codex assistance | Included in this documentation update. |
 | Complete a fresh cross-network match on the latest deployed version | Team; GaoHeming and HouZhangxin assist with testing | Pending; record date, participants/devices, observations and outcome after testing. |
-| Collect sound source links and permission details | HouZhangxin to supply sources; RuiYixuan to consolidate documentation | Pending team follow-up; existing attribution text is unchanged. |
+| Collect sound source links and permission details | HouZhangxin to supply sources; RuiYixuan to consolidate documentation | Pixabay confirmed as the source of all sound effects on 2 December. Individual asset links and permission details have not yet been supplied. |
 | Confirm any external code/reference sources | Team | Pending team follow-up. |
 
 The repository contains automated checks and recorded browser results. Formal peer-review approvals and fresh real-player results should be recorded when they occur, rather than inferred from those checks.
@@ -99,6 +99,6 @@ The repository contains automated checks and recorded browser results. Formal pe
 
 We used OpenAI Codex to help translate the team's rules into code, implement and debug gameplay, integrate multiplayer services, investigate faults and run automated and browser-based checks. AI also helped explore interface arrangements and draft documentation. The team directed the rules, reviewed the results and chose the changes to keep.
 
-The game's core artwork was manually created by the team and uploaded for integration. AI-assisted interface and marker design explorations served as design references. GaoHeming designed and produced the visual effects with Codex assistance. HouZhangxin sourced free sound materials online and edited them for the game. These sounds were collected assets rather than AI-generated audio.
+All of the game's artwork was hand-drawn and created by RuiYixuan, without AI involvement in its production. All visual effects were generated with AI assistance under GaoHeming's direction, using Codex. All sound effects were sourced from [Pixabay](https://pixabay.com/sound-effects/) and collected and edited for the game by HouZhangxin.
 
 [Back to README](README.md) · [Team contributions](CONTRIBUTIONS.md)
