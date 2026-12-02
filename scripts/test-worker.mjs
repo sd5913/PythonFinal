@@ -160,7 +160,8 @@ try {
   assert.match(await client.text(), /async function boot/);
   for (const asset of ['/visual-effects/effects.js','/visual-effects/assets/droplet.png',
     '/static/i18n.js','/static/reference.js','/static/rulebook/page-1.png',
-    '/static/rulebook/page-2.png','/static/rulebook/page-3.png','/static/assets/nebula-back.png']) {
+    '/static/rulebook/page-2.png','/static/rulebook/page-3.png',
+    '/static/rulebook/zh-CN/page-1.png','/static/rulebook/zh-CN/page-2.png','/static/rulebook/zh-CN/page-3.png','/static/assets/nebula-back.png']) {
     await verify(request(asset),200);
   }
   await verify(request("/api/rooms", {method: "POST"}), 401);

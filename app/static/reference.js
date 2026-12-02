@@ -6,9 +6,13 @@
   const previous=document.getElementById('rulebook-previous');
   const next=document.getElementById('rulebook-next');
   let page=1, returnFocus=null;
+  function pageUrl(number){
+    const directory=I18n.language==='zh-CN'?'zh-CN/':'';
+    return `/static/rulebook/${directory}page-${number}.png`;
+  }
   function render(){
-    image.src=`/static/rulebook/page-${page}.png`;
-    image.alt=`Rule book — ${page} / 3`;
+    image.src=pageUrl(page);
+    image.alt=`${I18n.language==='zh-CN'?'规则书':'Rule book'} — ${page} / 3`;
     previous.disabled=page===1;next.disabled=page===3;
     document.getElementById('rulebook-counter').textContent=`${page} / 3`;
   }
@@ -35,8 +39,10 @@
   document.getElementById('language-button').onclick=()=>I18n.toggle();
   document.addEventListener('languagechange',()=>{
     document.getElementById('language-button').textContent=I18n.language==='en'?'中':'EN';
+    render();
     // Refit the existing console after localized text changes its natural size.
     window.dispatchEvent(new Event('resize'));
   });
-  for(let i=1;i<=3;i++){const preload=new Image();preload.src=`/static/rulebook/page-${i}.png`;}
+  render();
+  for(let i=1;i<=3;i++){const preload=new Image();preload.src=pageUrl(i); }
 })();

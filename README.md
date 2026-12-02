@@ -28,7 +28,7 @@ During battle, manage your fleet's shared energy to change speed and move betwee
 
 **[Read the three-page illustrated rulebook](rulebook/README.md)** · [Page 1](rulebook/page-1.png) · [Page 2](rulebook/page-2.png) · [Page 3](rulebook/page-3.png)
 
-The same rulebook is available through the book icon inside the game.
+The repository link above opens the English rulebook. Inside the game, the book icon opens the Chinese or English rulebook to match the current interface language.
 
 ## Play online with friends
 
