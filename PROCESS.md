@@ -83,11 +83,11 @@ This public record was assembled retrospectively on 2 December from the developm
 | 4 | RuiYixuan: online platform and integration; GaoHeming: rulebook content and layout; team: gameplay and multiplayer testing. | Completed: rulebook and authentication commits linked in Week 4. | Integrate V3 with online rooms and publish. |
 | 5 | RuiYixuan: integration, refinements and documentation; GaoHeming and HouZhangxin: online and game-operation testing. | Published; deployment and test evidence linked in Week 5. Final acceptance remains open below. | Finish submission checks and document outstanding results. |
 
-### Remaining submission tasks
+### Submission checklist
 
 | Task | Owner or dependency | Current status |
 | --- | --- | --- |
-| Integrate complete game source into the default branch and check it | RuiYixuan, with Codex assistance | Being completed with this documentation update; the merge and checks are recorded in Git history and Actions. |
+| Integrate complete game source into the default branch and check it | RuiYixuan, with Codex assistance | Completed on 2 December: the complete game branch was merged into main and all 99 Python tests passed locally. The source merge is recorded in Git history; remote CI results are available through the Actions link. |
 | Add project aims, runtime requirements and shared evidence links | RuiYixuan, with Codex assistance | Included in this documentation update. |
 | Complete a fresh cross-network match on the latest deployed version | Team; GaoHeming and HouZhangxin assist with testing | Pending; record date, participants/devices, observations and outcome after testing. |
 | Collect sound source links and permission details | HouZhangxin to supply sources; RuiYixuan to consolidate documentation | Pending team follow-up; existing attribution text is unchanged. |
