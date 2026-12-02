@@ -2,7 +2,15 @@
 
 First published: 28 November 2026.
 
-## Current update — round forecasts, 1 December 2026
+## Bilingual rulebook — 2 December 2026
+
+- Deployed source `1aed95c`; Cloudflare version `2f2acdb1-0bdd-43e8-9cbb-addf0e2cb05d`. Public URL remains https://pythonfinal-online.ruiyixuan2.workers.dev.
+- Converted the supplied Chinese PDF into three 2400-pixel PNG pages under `app/static/rulebook/zh-CN/`. Existing English images and the repository rulebook links are preserved.
+- The in-game viewer selects Chinese images for Chinese UI and English images for English UI, including when language changes while the viewer is open. The selected page is retained. The reference script URL was versioned to refresh cached clients.
+- All 99 Python tests passed. Local and actual public Chrome checks passed for all six pages at desktop and mobile sizes, image loading, pagination and language changes. Public health returned ok. The local Worker integration suite also passed Chinese asset checks, OAuth, D1, two independent rooms, WebSocket authorization, fleet privacy, reconnect, restart and V3 setup/movement.
+- Before deployment, a read-only remote query found zero unexpired rooms. No room data was cleared and existing local game services were not restarted.
+
+## Round forecasts, 1 December 2026
 
 - Deployed source `438003f`; Cloudflare version `0dfab11f-f026-4aac-803c-d6e4c02aabde`. Same fixed public URL.
 - Deployment handoffs show owner-only two-second notices. Each round's public droplet roll now precedes its first living player's turn; the persisted plan highlights visited cells orange until execution after all player turns, without a reroll.
