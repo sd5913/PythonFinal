@@ -1,10 +1,13 @@
 """Behavioral checks for secrecy, staging and turn/energy rules."""
 from contextlib import ExitStack
+from unittest.mock import patch
 
 import pytest
+pytestmark = pytest.mark.usefixtures("legacy_world")
 from fastapi.testclient import TestClient
 
 from app import game
+from app import combat
 from app.main import Player, Room, app, rooms
 
 ROLES = ["attack", "scout", "mothership", "attack", "scout"]
@@ -19,7 +22,20 @@ def room():
 
 
 def apply(room, player, action, **fields):
-    return game.apply(room, player, {"type": action, **fields})
+    result = game.apply(room, player, {"type": action, **fields})
+    if action in ("set_gear", "shift", "end_turn"):
+        settle(room)
+    return result
+
+
+def settle(room):
+    for _ in range(100):
+        match = room.game
+        if not match["due_at"]:
+            break
+        with patch("app.combat.time.time", return_value=match["due_at"] + .01):
+            combat.advance(match)
+    room.game["busy_until"] = room.game["battle_starts_at"] = 0
 
 
 def prepare(room):
@@ -35,8 +51,10 @@ def battle(room):
     prepare(room)
     for number in range(1, 6):
         for actor in ["a", "b"]:
-            apply(room, actor, "place_ship", ship=number, column=24 if actor == "a" else 12, ring="B", direction=1)
+            column = (number + 22) % 24 + 1 if actor == "a" else number + 11
+            apply(room, actor, "place_ship", ship=number, column=column, ring="B", direction=-1)
     room.game["battle_starts_at"] = room.game["busy_until"] = 0
+    settle(room)
 
 
 def end_turn(room, actor):
@@ -98,6 +116,18 @@ def test_placement_is_alternating_and_no_early_battle(room):
     assert room.game["phase"] == "placement" and room.game["logs"] == []
 
 
+def test_occupied_deployment_rejected_without_consuming_turn(room):
+    prepare(room)
+    apply(room, "a", "place_ship", ship=1, column=1, ring="A", direction=1)
+    with pytest.raises(game.RuleError, match="该格已有舰船"):
+        apply(room, "b", "place_ship", ship=1, column=1, ring="A", direction=1)
+    assert game.public_state(room, "b")["current_player"] == "b"
+    assert room.game["crews"]["b"]["ships"][0]["ring"] is None
+    apply(room, "b", "place_ship", ship=1, column=1, ring="B", direction=1)
+    with pytest.raises(game.RuleError, match="该格已有舰船"):
+        apply(room, "a", "place_ship", ship=2, column=1, ring="A", direction=1)
+
+
 def test_acceleration_wrap_passive_deceleration_and_rounds(room):
     battle(room)
     crew = room.game["crews"]["a"]
@@ -138,7 +168,7 @@ def test_no_illegal_jump_no_negative_energy_and_zero_gear_turn(room):
     with pytest.raises(game.RuleError):
         apply(room, "a", "shift", ship=1, ring="C")
     apply(room, "a", "turn_ship", ship=1)
-    assert crew["ships"][0]["direction"] == -1
+    assert crew["ships"][0]["direction"] == 1
     crew["energy"] = 1
     with pytest.raises(game.RuleError):
         apply(room, "a", "set_gear", ship=1, gear=3)
@@ -176,7 +206,8 @@ def test_four_player_deployment_and_private_views(room):
     for number in range(1, 6):
         for actor in "abcd":
             assert room.game["order"][room.game["turn_index"]] == actor
-            apply(room, actor, "place_ship", ship=number, column=number, ring="B", direction=-1)
+            apply(room, actor, "place_ship", ship=number, column=(number - 1) * 4 + "abcd".index(actor) + 1,
+                  ring="B", direction=-1)
     assert room.game["phase"] == "battle"
     for viewer in "abcd":
         state = game.public_state(room, viewer)

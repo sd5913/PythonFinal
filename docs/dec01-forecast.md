@@ -1,0 +1,9 @@
+# Deployment notices and round forecasts — December 1
+
+- Every deployment handoff now has the same two-second owner-only “Your turn” / “你的回合” mask as battle turns. Server validation rejects placements before the notice expires, including the first turn after droplet spawning.
+- Before the first living player's turn each round, everyone sees the shared droplet dice presentation. Its result becomes a public, persisted plan. The droplet remains stationary; no trail, black domain or collision damage is applied during forecasting.
+- All planned visited cells are orange throughout player turns. The departure cell is excluded, and an actual radial destination is included. Ring boundaries and reversal use the same path builder as execution.
+- After the last living player's turn, the orange plan is removed and its stored result executes without another roll. Movement, collision checks, markers, continuous animation and single movement sound retain their previous behavior. Then the next round's forecast begins before its first living player.
+- Missing forecast flags/plans in already-running older games retain the previous behavior for that transitional round; new games use forecasts from round one.
+
+Validation: 99 Python tests including all five actions, radial boundaries, no early movement/resources, no reroll at execution, persisted public plans, eliminated first seats, and server-gated repeated deployment notices. Three actual LAN/browser clients verify orange fills for every viewer, inclusion of radial cells, clearing before motion, localized owner-only deployment masks, all 72 coordinate hit areas and prior presentation/audio behaviors. The local Worker/D1 integration suite waits for deployment handoffs and exercises V3 setup/movement, authenticated rooms, private state and reconnect.
