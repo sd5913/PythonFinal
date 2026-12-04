@@ -88,6 +88,21 @@ try {
   const sound=await page.evaluate(()=>played.map(p=>p.url));
   assert(sound.some(s=>s.includes('触发星云.mp3')));assert(sound.some(s=>s.includes('翻动卡片.mp3')));
  }
+ const englishFace='/static/assets/en/energy1.png', chineseFace='/static/assets/energy1.png';
+ async function checkCardFace(page, src) {
+  await page.waitForFunction(expected=>{
+   const face=document.querySelector('.drawn-card .card-face');
+   return face?.getAttribute('src')===expected && face.complete && face.naturalWidth===531;
+  },src);
+ }
+ await Promise.all(pages.map(page=>checkCardFace(page,englishFace)));
+ await pages[0].waitForFunction(()=>document.querySelector('.card-caption')?.textContent==='Droplet event · Energy +1');
+ await pages[0].locator('#language-button').click();
+ await checkCardFace(pages[0],chineseFace);
+ assert.equal(await pages[0].locator('.card-caption').innerText(),'水滴事件 · 能量 +1');
+ await checkCardFace(pages[1],englishFace);
+ await pages[0].locator('#language-button').click();
+ await checkCardFace(pages[0],englishFace);
  await scenario('turn');assert(await pages[0].locator('.turn-intro').isVisible());assert.equal(await pages[1].locator('.turn-intro').count(),0);
  assert.equal(await pages[0].locator('.turn-intro').innerText(),'Your turn');
  await pages[0].locator('#language-button').click();assert.equal(await pages[0].locator('.turn-intro').innerText(),'你的回合');

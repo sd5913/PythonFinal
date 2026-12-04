@@ -71,6 +71,8 @@ const I18n = (() => {
     "请选择攻击舰*2；探测舰*2；母舰*1":"Choose 2 attack ships, 2 scouts and 1 mothership",
     "仅你可见":"Visible only to you","你的舰种已秘密锁定。其他玩家不会收到你的舰种配置。":"Your classes are locked privately. Other players cannot see your assignments.",
     "背面向上的牌堆":"Face-down deck","卡牌背面":"Card back","抽取卡牌":"Drawing a card",
+    "星云事件":"Nebula event","水滴事件":"Droplet event","能量 +1":"Energy +1","能量 +2":"Energy +2",
+    "获得导弹":"Gain a missile","获得探测器":"Gain a probe",
     "四维空间留存判定":"4D retention check","水滴的回合":"Droplet turn","四维空间碎块将出现在":"4D fragments will appear at",
     "舰船将被传送至：":"Ship will teleport to:","水滴将出现在":"Droplet will appear at",
     "判定成功":"Check passed","判定失败":"Check failed","前进6格":"Advance 6 cells","前进12格":"Advance 12 cells",
@@ -142,7 +144,7 @@ const I18n = (() => {
     if(root.nodeType===Node.TEXT_NODE) nodes.push(root);
     else {const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(walk.nextNode())nodes.push(walk.currentNode);}
     for(const node of nodes){
-      if(node.parentElement?.closest('script,style,[data-i18n-ignore],.card-caption'))continue;
+      if(node.parentElement?.closest('script,style,[data-i18n-ignore]'))continue;
       const saved=texts.get(node);
       const source=saved&&node.nodeValue===saved.output?saved.source:node.nodeValue;
       const output=translate(source);

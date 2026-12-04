@@ -666,6 +666,10 @@ const GameUI = (() => {
     }
     map.append(layer);
   }
+  function cardFaceUrl(card) {
+    const directory = I18n.language === "en" ? "en/" : "";
+    return `/static/assets/${directory}${card}.png`;
+  }
   function worldEventOverlay(p) {
     if (!p || !["event_card", "world_coordinate", "fragment_check", "droplet_roll"].includes(p.type)) return null;
     const overlay = el("div", "event-overlay world-event " + p.type);
@@ -685,9 +689,11 @@ const GameUI = (() => {
       flying.style.animationDelay = `-${age}s`;
       const flip = el("div", "card-flip");
       flip.style.animationDelay = `-${age}s`;
-      for (const [name, cls] of [[p.deck + "-back", "card-back"], [p.card, "card-face"]]) {
-        const img = el("img", cls); img.src = `/static/assets/${name}.png`; img.alt = cls === "card-face" ? p.label : "卡牌背面"; flip.append(img);
-      }
+      const back = el("img", "card-back");
+      back.src = source.src; back.alt = "卡牌背面";
+      const face = el("img", "card-face");
+      face.src = cardFaceUrl(p.card); face.alt = p.label;
+      flip.append(back, face);
       flying.append(flip); overlay.append(source, flying);
       const caption = el("p", "card-caption", `${p.deck === "nebula" ? "星云" : "水滴"}事件 · ${revealed ? p.label : "抽取卡牌"}`);
       overlay.append(caption);
@@ -864,5 +870,10 @@ const GameUI = (() => {
     lastPhase = game.phase; lastTurn = turn; draw();
     GameMedia.sync(game, me);
   }
+  document.addEventListener("languagechange", () => {
+    if (game?.pending?.type !== "event_card") return;
+    const face = root().querySelector(".drawn-card .card-face");
+    if (face) face.src = cardFaceUrl(game.pending.card);
+  });
   return {render, reset, error};
 })();
